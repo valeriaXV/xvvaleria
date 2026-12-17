@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis 15 Años - Valeria</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Great Vibes y Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    // Configuración de la paleta de colores: Azul Cielo + Oro Champagne y Marfil Perlado
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivoryPearl: '#FAF8F5',
+            skyPrimary: '#5B9BD5',
+            skySoft: '#8AB4F8',
+            skyDeep: '#2C5E92',
+            skyPale: '#EDF5FC',
+            champagneGold: '#C5A059',
+            goldBright: '#D4AF37',
+            goldSoft: '#E5D1A3',
+            fondoPapel: '#F7F2E7',
+          },
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serifTitle: ['"Playfair Display"', 'serif'],
+            sansBody: ['"Montserrat"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Fondo general marfil cálido con sutil textura perlada */
+    body {
+      background-color: #f3eee3;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(197, 160, 89, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(91, 155, 213, 0.12) 0%, transparent 45%);
+      font-family: 'Montserrat', sans-serif;
+      color: #2c5e92;
+      overflow-x: hidden;
+    }
+
+    /* Imagen de fondo floral (hortensias, rosas y marco dorado) */
+    .fondo-floral {
+      background-color: #f7f2e7;
+      background-image: url('/fondo.jpeg');
+      background-position: center;
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    /*
+      Fondo de la invitación que se desplaza con el texto.
+      La imagen se divide en 9 partes: las flores de arriba quedan al inicio,
+      las de abajo al final, y el marco dorado se alarga entre ambas para cubrir
+      toda la invitación sin deformar las flores.
+      Cortes sobre la imagen original (756 x 1344 px): 805 arriba, 80 a los lados, 499 abajo.
+    */
+    .invitacion {
+      container-type: inline-size;
+    }
+
+    .fondo-desplazable {
+      border-style: solid;
+      border-color: transparent;
+      border-width: calc(100cqw * 805 / 756) calc(100cqw * 80 / 756) calc(100cqw * 499 / 756);
+      border-image-source: url('/fondo.jpeg');
+      border-image-slice: 805 80 499 80 fill;
+      border-image-repeat: stretch;
+    }
+
+    /* Espacio para que el texto quede dentro del marco, entre las flores */
+    .contenido-invitacion {
+      padding: 46cqw 13% 44cqw;
+    }
+
+    /* La portada conserva la proporción exacta de la imagen de fondo */
+    .cover-card {
+      aspect-ratio: 756 / 1344;
+      height: min(92vh, 780px, calc((100vw - 2rem) * 1344 / 756));
+      height: min(92svh, 780px, calc((100vw - 2rem) * 1344 / 756));
+    }
+
+    /* Bloquea el scroll mientras la portada inicial está visible */
+    body.cover-open {
+      overflow: hidden;
+    }
+
+    /* Transición elegante de salida de la portada */
+    #coverScreen {
+      transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.85s cubic-bezier(0.4, 0, 0.2, 1),
+                  visibility 0.85s ease;
+    }
+
+    #coverScreen.is-hidden {
+      opacity: 0;
+      transform: scale(1.04) translateY(-16px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Animaciones suaves al hacer scroll en la invitación */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pulso dorado en el botón flotante de música cuando está reproduciendo */
+    @keyframes musicPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.65);
+      }
+      70% {
+        box-shadow: 0 0 0 15px rgba(197, 160, 89, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(197, 160, 89, 0);
+      }
+    }
+
+    .music-playing {
+      animation: musicPulse 2s infinite;
+    }
+
+    /* Destello sutil para los acentos dorados */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .sparkle {
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    .sparkle-delay {
+      animation-delay: 1.5s;
+    }
+  </style>
+</head>
+<body class="cover-open min-h-screen flex justify-center py-0 sm:py-8 px-0 sm:px-4">
+
+  <!-- ===================================================================== -->
+  <!-- 1. PORTADA INICIAL (Splash screen que aparece primero al abrir)       -->
+  <!-- ===================================================================== -->
+  <div
+    id="coverScreen"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-ivoryPearl px-4 py-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Portada de la invitación de XV años de Valeria"
+  >
+    <div
+      class="cover-card fondo-floral relative rounded-[30px] shadow-[0_24px_70px_rgba(44,94,146,0.18)] overflow-hidden text-center"
+    >
+      <!-- Contenido centrado dentro del espacio libre del marco floral -->
+      <div class="absolute inset-x-[11%] top-[23%] bottom-[28%] z-10 flex flex-col items-center justify-center gap-[3vh]">
+      <!-- Texto central de la portada -->
+      <div class="space-y-2">
+        <p class="uppercase tracking-[0.35em] text-[11px] font-semibold text-champagneGold">
+          Estás invitado
+        </p>
+        <h1 class="font-script text-[clamp(2.6rem,7.5vh,4rem)] text-skyDeep leading-tight drop-shadow-sm">
+          Mis 15 Años
+        </h1>
+        <div class="flex items-center justify-center gap-3 py-1">
+          <span class="h-[1px] w-14 bg-champagneGold/80"></span>
+          <span class="w-2.5 h-2.5 rotate-45 bg-goldBright"></span>
+          <span class="h-[1px] w-14 bg-champagneGold/80"></span>
+        </div>
+        <p class="font-serifTitle text-[clamp(1.8rem,5vh,2.6rem)] font-semibold text-skyPrimary tracking-wide">
+          Valeria
+        </p>
+        <p class="text-xs text-skyDeep/75 pt-2 tracking-[0.22em] uppercase">
+          30 de enero de 2027
+        </p>
+      </div>
+
+      <!-- Botón principal para abrir la invitación e iniciar música -->
+      <div class="w-full flex flex-col items-center gap-2">
+        <button
+          id="openInvitationBtn"
+          type="button"
+          class="group inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-skyPrimary via-skyDeep to-skyPrimary text-white font-semibold text-sm tracking-wider uppercase px-8 py-3.5 rounded-full border-2 border-champagneGold shadow-[0_12px_28px_rgba(44,94,146,0.28)] hover:brightness-110 transition-all duration-300 active:scale-95"
+        >
+          <svg class="w-4 h-4 text-goldSoft transition-transform group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          Abrir invitación
+        </button>
+        <p class="text-[11px] text-champagneGold tracking-wide">
+          Toca para ver los detalles y escuchar la música
+        </p>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CONTENIDO PRINCIPAL DE LA INVITACIÓN                               -->
+  <!-- ===================================================================== -->
+  <main
+    class="invitacion relative w-full max-w-[460px] bg-fondoPapel sm:rounded-[30px] shadow-[0_24px_65px_rgba(44,94,146,0.16)] overflow-clip"
+  >
+    <!-- Fondo floral (imagen fondo.jpeg) que cubre toda la invitación y se desplaza junto con el texto -->
+    <div class="fondo-desplazable pointer-events-none absolute inset-0 z-0" aria-hidden="true"></div>
+
+    <!-- Secciones interiores -->
+    <div class="contenido-invitacion relative z-10 text-center space-y-10">
+
+      <!-- Encabezado y frase emotiva -->
+      <header class="reveal visible space-y-3">
+        <p class="uppercase tracking-[0.35em] text-xs font-semibold text-champagneGold">
+          Mis 15 Años
+        </p>
+        <h2 class="font-script text-7xl text-skyDeep leading-tight pt-1">
+          Valeria
+        </h2>
+        <div class="flex items-center justify-center gap-3 py-1">
+          <span class="h-[1px] w-14 bg-champagneGold/70"></span>
+          <span class="w-2 h-2 rotate-45 bg-goldBright"></span>
+          <span class="h-[1px] w-14 bg-champagneGold/70"></span>
+        </div>
+        <p class="text-sm leading-relaxed text-skyDeep/85 max-w-xs mx-auto pt-2 font-light">
+          Te invito a celebrar conmigo este día tan especial. Porque tu presencia hará que este recuerdo sea aún más hermoso.
+          <span class="block mt-2 font-semibold text-skyPrimary">¡No faltes!</span>
+        </p>
+      </header>
+
+      <!-- Padres y Padrinos -->
+      <section class="reveal space-y-6 bg-white/60 border border-goldSoft/70 rounded-2xl py-6 px-4 shadow-sm">
+        <div class="space-y-1">
+          <p class="uppercase tracking-[0.22em] text-[10px] font-bold text-champagneGold">
+            Con el cariño de sus padres
+          </p>
+          <p class="font-script text-4xl text-skyDeep">
+            Elvis y Marialuisa
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+          <span class="h-[1px] w-10 bg-goldSoft"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-champagneGold"></span>
+          <span class="h-[1px] w-10 bg-goldSoft"></span>
+        </div>
+
+        <div class="space-y-1">
+          <p class="uppercase tracking-[0.22em] text-[10px] font-bold text-champagneGold">
+            Y sus padrinos
+          </p>
+          <p class="font-script text-4xl text-skyDeep">
+            Bryan y Xiomara
+          </p>
+        </div>
+      </section>
+
+      <!-- Separador ornamental -->
+      <div class="flex items-center justify-center gap-3 reveal">
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+        <span class="w-2 h-2 rotate-45 bg-skySoft"></span>
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+      </div>
+
+      <!-- Fecha, hora y Cuenta Regresiva en vivo -->
+      <section class="reveal space-y-5">
+        <div class="space-y-1">
+          <p class="font-serifTitle text-3xl font-semibold text-skyDeep">
+            30 de enero de 2027
+          </p>
+          <p class="text-sm tracking-[0.22em] uppercase text-champagneGold font-semibold">
+            19:00 hrs.
+          </p>
+        </div>
+
+        <div
+          id="countdown"
+          class="grid grid-cols-4 gap-2.5 max-w-[335px] mx-auto pt-1"
+          aria-live="polite"
+        >
+          <div class="bg-skyPrimary text-white rounded-2xl py-3 px-1 shadow-md border border-champagneGold/70">
+            <span id="days" class="block font-serifTitle text-2xl font-semibold">00</span>
+            <span class="block text-[9px] tracking-[0.16em] uppercase opacity-95 mt-0.5">Días</span>
+          </div>
+          <div class="bg-skyPrimary text-white rounded-2xl py-3 px-1 shadow-md border border-champagneGold/70">
+            <span id="hours" class="block font-serifTitle text-2xl font-semibold">00</span>
+            <span class="block text-[9px] tracking-[0.16em] uppercase opacity-95 mt-0.5">Horas</span>
+          </div>
+          <div class="bg-skyPrimary text-white rounded-2xl py-3 px-1 shadow-md border border-champagneGold/70">
+            <span id="minutes" class="block font-serifTitle text-2xl font-semibold">00</span>
+            <span class="block text-[9px] tracking-[0.16em] uppercase opacity-95 mt-0.5">Minutos</span>
+          </div>
+          <div class="bg-skyPrimary text-white rounded-2xl py-3 px-1 shadow-md border border-champagneGold/70">
+            <span id="seconds" class="block font-serifTitle text-2xl font-semibold">00</span>
+            <span class="block text-[9px] tracking-[0.16em] uppercase opacity-95 mt-0.5">Segundos</span>
+          </div>
+        </div>
+        <p id="countdownMessage" class="hidden text-sm text-champagneGold font-semibold pt-1">
+          ¡Hoy celebramos los 15 años de Valeria!
+        </p>
+      </section>
+
+      <!-- Separador ornamental -->
+      <div class="flex items-center justify-center gap-3 reveal">
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+        <span class="w-2 h-2 rotate-45 bg-skySoft"></span>
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+      </div>
+
+      <!-- Ubicación: Cómo llegar + Añadir al calendario (.ics) -->
+      <section class="reveal space-y-5">
+        <div class="space-y-1">
+          <p class="uppercase tracking-[0.22em] text-[10px] font-bold text-champagneGold">
+            Salón de eventos
+          </p>
+          <p class="font-serifTitle text-2xl font-semibold text-skyDeep">
+            Restaurant el Cucharón
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <!-- Botón Google Maps -->
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Restaurant+el+Cuchar%C3%B3n"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-skyPrimary hover:bg-skyDeep text-white text-xs uppercase tracking-wider font-semibold px-6 py-3.5 rounded-full shadow-md border border-champagneGold/60 transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4 text-goldSoft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            Cómo llegar
+          </a>
+
+          <!-- Botón descargar archivo .ics -->
+          <button
+            id="addCalendarBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-skyPale text-skyDeep border border-champagneGold text-xs uppercase tracking-wider font-semibold px-6 py-3.5 rounded-full shadow-sm transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4 text-champagneGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            Añadir al calendario
+          </button>
+        </div>
+      </section>
+
+      <!-- Separador ornamental -->
+      <div class="flex items-center justify-center gap-3 reveal">
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+        <span class="w-2 h-2 rotate-45 bg-skySoft"></span>
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+      </div>
+
+      <!-- Código de vestimenta -->
+      <section class="reveal space-y-4">
+        <p class="uppercase tracking-[0.22em] text-[10px] font-bold text-champagneGold">
+          Color de vestimenta
+        </p>
+
+        <div class="flex items-center justify-center gap-4 bg-white/75 border border-goldSoft rounded-2xl p-4 max-w-[320px] mx-auto shadow-sm">
+          <div
+            class="w-12 h-12 rounded-full bg-skySoft border-4 border-white ring-2 ring-champagneGold/60 shadow-md shrink-0"
+            title="Azul cielo"
+          ></div>
+          <div class="text-left">
+            <p class="font-serifTitle text-lg font-semibold text-skyDeep leading-snug">
+              Azul cielo
+            </p>
+            <p class="text-xs text-skyDeep/80 leading-snug">
+              Reservamos este color para la quinceañera
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Separador ornamental -->
+      <div class="flex items-center justify-center gap-3 reveal">
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+        <span class="w-2 h-2 rotate-45 bg-skySoft"></span>
+        <span class="h-[1px] w-16 bg-champagneGold/60"></span>
+      </div>
+
+      <!-- Sección de Confirmación (RSVP) -->
+      <section class="reveal space-y-4 pb-8">
+        <h2 class="font-script text-5xl text-skyDeep leading-tight">
+          Confirma tu asistencia
+        </h2>
+        <p class="text-sm text-skyDeep/85 max-w-xs mx-auto">
+          Por favor, responde antes del <span class="font-bold text-champagneGold">20 de enero</span>.
+        </p>
+
+        <div class="pt-2 flex flex-col items-center gap-3">
+          <button
+            id="openRsvpBtn"
+            type="button"
+            class="w-full max-w-[270px] bg-gradient-to-r from-skyPrimary via-skyDeep to-skyPrimary text-white font-semibold text-xs uppercase tracking-widest py-4 px-6 rounded-full border-2 border-champagneGold shadow-lg hover:brightness-110 transition-all active:scale-95"
+          >
+            Confirmar asistencia
+          </button>
+
+          <!--
+            OPCIONAL (Netlify + Google Forms):
+            Si quieres mandar a tus invitados directo a Google Forms, pega tu link en GOOGLE_FORMS_URL
+            en la sección de JavaScript al final de este archivo.
+          -->
+          <a
+            id="googleFormDirectLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden text-xs underline text-champagneGold hover:text-skyDeep"
+          >
+            O abrir formulario en Google Forms
+          </a>
+        </div>
+      </section>
+
+      <!-- Pie de página -->
+      <footer class="pt-2 text-[10px] tracking-[0.25em] uppercase text-champagneGold">
+        Con amor · Valeria · 2027
+      </footer>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3. AUDIO DE FONDO Y BOTÓN FLOTANTE (Esquina inferior derecha)         -->
+  <!-- ===================================================================== -->
+  <!--
+    Para usar tu propia canción en Netlify:
+    Solo sube tu archivo MP3 llamado "musica.mp3" en la misma carpeta que este index.html.
+    Si no existe, se reproducirá automáticamente una melodía suave de respaldo.
+  -->
+  <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+
+  <button
+    id="musicToggleBtn"
+    type="button"
+    aria-label="Reproducir o pausar música de fondo"
+    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-skyPrimary to-skyDeep text-white border-2 border-champagneGold shadow-xl flex items-center justify-center transition-all active:scale-95"
+  >
+    <!-- Ícono Play -->
+    <svg id="playIcon" class="w-6 h-6 ml-0.5 text-goldSoft" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+    <!-- Ícono Pausa -->
+    <svg id="pauseIcon" class="w-6 h-6 hidden text-goldSoft" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+    </svg>
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MODAL INTERACTIVO DE CONFIRMACIÓN (RSVP)                           -->
+  <!-- ===================================================================== -->
+  <div
+    id="rsvpModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-skyDeep/55 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rsvpModalTitle"
+  >
+    <div class="w-full max-w-sm bg-ivoryPearl rounded-3xl shadow-2xl p-6 relative border-2 border-champagneGold/80">
+      <button
+        id="closeRsvpBtn"
+        type="button"
+        aria-label="Cerrar ventana"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-skyPale text-skyDeep hover:bg-skySoft/40 flex items-center justify-center"
+      >
+        ✕
+      </button>
+
+      <h3 id="rsvpModalTitle" class="font-script text-4xl text-skyDeep text-center mb-1">
+        ¡Acompáñanos!
+      </h3>
+      <p class="text-xs text-center text-skyDeep/75 mb-5">
+        Confirma tu asistencia antes del 20 de enero.
+      </p>
+
+      <form id="rsvpForm" class="space-y-4">
+        <div>
+          <label for="guestName" class="block text-[10px] font-bold uppercase tracking-widest text-champagneGold mb-1">
+            Nombre y apellido
+          </label>
+          <input
+            id="guestName"
+            type="text"
+            required
+            placeholder="Ej: Sofía Mendoza"
+            class="w-full rounded-xl border border-goldSoft bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-skySoft"
+          />
+        </div>
+
+        <div>
+          <label for="guestStatus" class="block text-[10px] font-bold uppercase tracking-widest text-champagneGold mb-1">
+            ¿Asistirás?
+          </label>
+          <select
+            id="guestStatus"
+            required
+            class="w-full rounded-xl border border-goldSoft bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-skySoft"
+          >
+            <option value="Sí, ahí estaré">¡Sí, ahí estaré!</option>
+            <option value="No podré asistir">Lo siento, no podré asistir</option>
+          </select>
+        </div>
+
+        <div id="guestsCountWrapper">
+          <label for="guestsCount" class="block text-[10px] font-bold uppercase tracking-widest text-champagneGold mb-1">
+            Número de personas
+          </label>
+          <input
+            id="guestsCount"
+            type="number"
+            min="1"
+            max="10"
+            value="1"
+            class="w-full rounded-xl border border-goldSoft bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-skySoft"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-gradient-to-r from-skyPrimary via-skyDeep to-skyPrimary text-white font-semibold text-xs uppercase tracking-widest py-3.5 rounded-full border border-champagneGold shadow-md transition-all active:scale-95"
+        >
+          Enviar confirmación
+        </button>
+      </form>
+
+      <!-- Vista de confirmación exitosa (sin usar alert) -->
+      <div id="rsvpSuccess" class="hidden text-center py-4 space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-skyPale border border-champagneGold text-skyPrimary flex items-center justify-center text-2xl">
+          ✓
+        </div>
+        <p class="font-serifTitle text-xl text-skyDeep">¡Gracias por confirmar!</p>
+        <p id="rsvpSummaryText" class="text-xs text-skyDeep/80 leading-relaxed"></p>
+        <button
+          id="doneRsvpBtn"
+          type="button"
+          class="mt-2 bg-skyPrimary text-white text-xs font-semibold px-6 py-2.5 rounded-full border border-champagneGold"
+        >
+          Volver a la invitación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación flotante (toast) -->
+  <div
+    id="toastMessage"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden bg-skyDeep text-white text-xs font-semibold px-5 py-3 rounded-full border border-champagneGold shadow-lg"
+  ></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN RÁPIDA (Puedes editar estos valores cuando quieras)
+    // =========================================================================
+    // Si deseas conectar Google Forms, pega tu URL aquí (ej: "https://forms.gle/...")
+    const GOOGLE_FORMS_URL = '';
+
+    // Fecha del evento: 30 de enero de 2027 a las 19:00 hrs
+    const EVENT_DATE = new Date('2027-01-30T19:00:00').getTime();
+
+    // =========================================================================
+    // 1. PORTADA INICIAL + ACTIVACIÓN DE MÚSICA AL HACER CLIC
+    // =========================================================================
+    const coverScreen = document.getElementById('coverScreen');
+    const openInvitationBtn = document.getElementById('openInvitationBtn');
+
+    openInvitationBtn.addEventListener('click', () => {
+      coverScreen.classList.add('is-hidden');
+      document.body.classList.remove('cover-open');
+      // Al ser iniciado por el toque del usuario, el navegador permite reproducir el audio
+      startMusic();
+    });
+
+    // =========================================================================
+    // 2. REPRODUCTOR DE MÚSICA (MP3 local + fallback suave Web Audio API)
+    // =========================================================================
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggleBtn = document.getElementById('musicToggleBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+
+    let isPlaying = false;
+    let usingFallback = false;
+    let audioCtx = null;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // Melodía suave estilo caja musical (respaldo si musica.mp3 no está en la carpeta)
+    const fallbackNotes = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 698.46, 880.00, 698.46,
+      523.25, 659.25, 783.99, 1046.50,
+      987.77, 783.99, 659.25, 587.33
+    ];
+
+    function playChimeNote(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.15);
+    }
+
+    function startFallbackMelody() {
+      usingFallback = true;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (melodyTimer) clearInterval(melodyTimer);
+      playChimeNote(fallbackNotes[noteIndex]);
+      noteIndex = (noteIndex + 1) % fallbackNotes.length;
+      melodyTimer = setInterval(() => {
+        playChimeNote(fallbackNotes[noteIndex]);
+        noteIndex = (noteIndex + 1) % fallbackNotes.length;
+      }, 650);
+    }
+
+    function updateMusicUI(playing) {
+      isPlaying = playing;
+      if (playing) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        musicToggleBtn.classList.add('music-playing');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        musicToggleBtn.classList.remove('music-playing');
+      }
+    }
+
+    function startMusic() {
+      if (usingFallback) {
+        startFallbackMelody();
+        updateMusicUI(true);
+        return;
+      }
+
+      bgMusic.play()
+        .then(() => {
+          updateMusicUI(true);
+        })
+        .catch(() => {
+          // Si musica.mp3 no existe o falla al cargar, se activa la melodía de respaldo
+          startFallbackMelody();
+          updateMusicUI(true);
+        });
+    }
+
+    function stopMusic() {
+      if (!usingFallback) {
+        bgMusic.pause();
+      } else if (melodyTimer) {
+        clearInterval(melodyTimer);
+        melodyTimer = null;
+      }
+      updateMusicUI(false);
+    }
+
+    musicToggleBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    // =========================================================================
+    // 3. CUENTA REGRESIVA EN VIVO
+    // =========================================================================
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = EVENT_DATE - now;
+
+      const daysEl = document.getElementById('days');
+      const hoursEl = document.getElementById('hours');
+      const minutesEl = document.getElementById('minutes');
+      const secondsEl = document.getElementById('seconds');
+      const msgEl = document.getElementById('countdownMessage');
+
+      if (distance <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      daysEl.textContent = String(days).padStart(2, '0');
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minutesEl.textContent = String(minutes).padStart(2, '0');
+      secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // =========================================================================
+    // 4. ANIMACIONES SUAVES AL HACER SCROLL
+    // =========================================================================
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // =========================================================================
+    // 5. AÑADIR AL CALENDARIO (Descarga archivo .ics)
+    // =========================================================================
+    function showToast(text) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = text;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    document.getElementById('addCalendarBtn').addEventListener('click', () => {
+      try {
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Mis 15 Anos Valeria//ES',
+          'BEGIN:VEVENT',
+          'DTSTART:20270130T190000',
+          'DTEND:20270131T010000',
+          'SUMMARY:Mis 15 Años - Valeria',
+          'DESCRIPTION:Celebración de los 15 años de Valeria. Color azul cielo reservado para la quinceañera.',
+          'LOCATION:Salón de eventos - Restaurant el Cucharón',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'XV-Anos-Valeria.ics';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Evento descargado para tu calendario.');
+      } catch (err) {
+        showToast('No se pudo descargar el archivo de calendario.');
+      }
+    });
+
+    // =========================================================================
+    // 6. MODAL INTERACTIVO DE CONFIRMACIÓN (RSVP)
+    // =========================================================================
+    const rsvpModal = document.getElementById('rsvpModal');
+    const openRsvpBtn = document.getElementById('openRsvpBtn');
+    const closeRsvpBtn = document.getElementById('closeRsvpBtn');
+    const doneRsvpBtn = document.getElementById('doneRsvpBtn');
+    const rsvpForm = document.getElementById('rsvpForm');
+    const rsvpSuccess = document.getElementById('rsvpSuccess');
+    const rsvpSummaryText = document.getElementById('rsvpSummaryText');
+    const guestStatus = document.getElementById('guestStatus');
+    const guestsCountWrapper = document.getElementById('guestsCountWrapper');
+    const googleFormDirectLink = document.getElementById('googleFormDirectLink');
+
+    if (GOOGLE_FORMS_URL) {
+      googleFormDirectLink.href = GOOGLE_FORMS_URL;
+      googleFormDirectLink.classList.remove('hidden');
+    }
+
+    function openModal() {
+      rsvpModal.classList.remove('hidden');
+      rsvpModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      rsvpModal.classList.add('hidden');
+      rsvpModal.classList.remove('flex');
+    }
+
+    openRsvpBtn.addEventListener('click', () => {
+      if (GOOGLE_FORMS_URL) {
+        window.open(GOOGLE_FORMS_URL, '_blank', 'noopener,noreferrer');
+      } else {
+        rsvpForm.classList.remove('hidden');
+        rsvpSuccess.classList.add('hidden');
+        openModal();
+      }
+    });
+
+    closeRsvpBtn.addEventListener('click', closeModal);
+    doneRsvpBtn.addEventListener('click', closeModal);
+
+    rsvpModal.addEventListener('click', (e) => {
+      if (e.target === rsvpModal) closeModal();
+    });
+
+    guestStatus.addEventListener('change', () => {
+      if (guestStatus.value === 'No podré asistir') {
+        guestsCountWrapper.classList.add('hidden');
+      } else {
+        guestsCountWrapper.classList.remove('hidden');
+      }
+    });
+
+    rsvpForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('guestName').value.trim();
+      const status = guestStatus.value;
+      const count = document.getElementById('guestsCount').value;
+
+      if (status === 'Sí, ahí estaré') {
+        rsvpSummaryText.textContent = `${name}, registramos tu asistencia para ${count} persona(s). ¡Te esperamos con mucha ilusión!`;
+      } else {
+        rsvpSummaryText.textContent = `${name}, gracias por avisarnos. ¡Te vamos a extrañar en este día tan especial!`;
+      }
+
+      rsvpForm.classList.add('hidden');
+      rsvpSuccess.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html><script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="2ed204a7-b492-42ac-8696-746452414f25" data-app-host="app.netlify.com"></script>
