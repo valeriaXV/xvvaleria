@@ -57,7 +57,7 @@
     /* Imagen de fondo floral (hortensias, rosas y marco dorado) */
     .fondo-floral {
       background-color: #f7f2e7;
-      background-image: url('/fondo.jpeg');
+      background-image: url('fondo.jpeg');
       background-position: center;
       background-size: contain;
       background-repeat: no-repeat;
@@ -78,7 +78,7 @@
       border-style: solid;
       border-color: transparent;
       border-width: calc(100cqw * 805 / 756) calc(100cqw * 80 / 756) calc(100cqw * 499 / 756);
-      border-image-source: url('/fondo.jpeg');
+      border-image-source: url('fondo.jpeg');
       border-image-slice: 805 80 499 80 fill;
       border-image-repeat: stretch;
     }
@@ -577,7 +577,7 @@
     // CONFIGURACIÓN RÁPIDA (Puedes editar estos valores cuando quieras)
     // =========================================================================
     // Si deseas conectar Google Forms, pega tu URL aquí (ej: "https://forms.gle/...")
-    const GOOGLE_FORMS_URL = '';
+    const GOOGLE_FORMS_URL = 'https://script.google.com/macros/s/AKfycbzTPrz9VpzwItTEsX7kne8t8u_aQI5HM6aFZus5ik5vsrGKaguOz315KG4R-PMFdN91/exec';
 
     // Fecha del evento: 30 de enero de 2027 a las 19:00 hrs
     const EVENT_DATE = new Date('2027-01-30T19:00:00').getTime();
@@ -807,11 +807,6 @@
     const guestsCountWrapper = document.getElementById('guestsCountWrapper');
     const googleFormDirectLink = document.getElementById('googleFormDirectLink');
 
-    if (GOOGLE_FORMS_URL) {
-      googleFormDirectLink.href = GOOGLE_FORMS_URL;
-      googleFormDirectLink.classList.remove('hidden');
-    }
-
     function openModal() {
       rsvpModal.classList.remove('hidden');
       rsvpModal.classList.add('flex');
@@ -822,14 +817,10 @@
       rsvpModal.classList.remove('flex');
     }
 
-    openRsvpBtn.addEventListener('click', () => {
-      if (GOOGLE_FORMS_URL) {
-        window.open(GOOGLE_FORMS_URL, '_blank', 'noopener,noreferrer');
-      } else {
-        rsvpForm.classList.remove('hidden');
-        rsvpSuccess.classList.add('hidden');
-        openModal();
-      }
+   openRsvpBtn.addEventListener('click', () => {
+      rsvpForm.classList.remove('hidden');
+      rsvpSuccess.classList.add('hidden');
+      openModal();
     });
 
     closeRsvpBtn.addEventListener('click', closeModal);
@@ -847,11 +838,27 @@
       }
     });
 
-    rsvpForm.addEventListener('submit', (e) => {
+   rsvpForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('guestName').value.trim();
       const status = guestStatus.value;
       const count = document.getElementById('guestsCount').value;
+
+      if (GOOGLE_FORMS_URL) {
+        fetch(GOOGLE_FORMS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            nombre: name,
+            asistencia: status,
+            personas: status === 'No podré asistir' ? '0' : count,
+            fecha: new Date().toISOString()
+          })
+        }).catch(() => {});
+      }
 
       if (status === 'Sí, ahí estaré') {
         rsvpSummaryText.textContent = `${name}, registramos tu asistencia para ${count} persona(s). ¡Te esperamos con mucha ilusión!`;
@@ -864,4 +871,4 @@
     });
   </script>
 </body>
-</html><script async src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="2ed204a7-b492-42ac-8696-746452414f25" data-app-host="app.netlify.com"></script>
+</html>
